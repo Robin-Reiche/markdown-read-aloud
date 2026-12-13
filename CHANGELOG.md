@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.19.2 (2026-12-13)
+
+- **Security fix in the bundled WebSocket library.** The extension now ships ws 8.23.2,
+  which closes GHSA-37g9-w4hg-h9qr in the version 8.22.0 carried. Only the server the
+  extension connects to could trigger it, which is Microsoft's Edge voice service.
+- **Supertonic lock file moves to filelock 4.5.3.** `supertonic-server-requirements.lock.txt`
+  closes the open filelock advisories. It still needs Python 3.11 or newer.
+
 ## 1.19.1 (2026-11-15)
 
 - **Sentences stay whole at dots that do not end them.** The reader cut a sentence in two
