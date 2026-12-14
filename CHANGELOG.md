@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **English headings no longer switch to a French voice.** With the language picked per
+  paragraph, a short English heading full of Latin words, such as "Fold-transversal
+  cultivation (Sahay et al.)", was read in French because it scored a few percent more
+  French than English. A paragraph now changes the language only when the new one is
+  clearly ahead, while real foreign sentences still switch as before (#18).
+
 ## 1.19.2 (2026-12-13)
 
 - **Security fix in the bundled WebSocket library.** The extension now ships ws 8.23.2,

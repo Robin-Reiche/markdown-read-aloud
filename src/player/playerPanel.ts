@@ -501,7 +501,7 @@ export class PlayerPanel {
     let locale: string;
     let voice: string;
     if (this.autoLang) {
-      locale = detectReliableLocale(text) || this.docLocale;
+      locale = detectReliableLocale(text, this.docLocale) || this.docLocale;
       voice = pickVoice(locale, this.gender, this.overrides());
     } else {
       locale = this.activeLocale;
