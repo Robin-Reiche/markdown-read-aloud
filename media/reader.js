@@ -171,7 +171,10 @@
     en:['the','and','is','to','of','a','in','you','it','for','read','with','that','this','your'],
   };
   const LANG_LABEL = { de:'DE', fr:'FR', es:'ES', en:'EN', zh:'ZH', ja:'JA', ru:'RU', it:'IT', pt:'PT' };
-  function detectLang(text) {
+  /** Stop-word guess at the language of text. It leaves cur, the language the reader is
+      in, only with two points more than cur has: the single word "et" in "Sahay et al."
+      made a whole English heading French (issue #18). */
+  function detectLang(text, cur) {
     const t = text.toLowerCase();
     if (/[぀-ヿ]/.test(t)) return 'ja';
     if (/[一-鿿]/.test(t)) return 'zh';
@@ -180,8 +183,10 @@
     const sc = { de:0, fr:0, es:0, en:0 };
     for (const w of words) for (const k in STOP) if (STOP[k].includes(w)) sc[k]++;
     if (/[äöüß]/.test(t)) sc.de += 2; if (/[ñ¿¡]/.test(t)) sc.es += 2; if (/[àâçéèêëîïôûœ]/.test(t)) sc.fr += 1.5;
-    let best='en', bv=0; for (const k in sc) if (sc[k] > bv) { bv = sc[k]; best = k; }
-    return bv === 0 ? 'en' : best;
+    const need = (sc[cur] || 0) + 2;
+    let best = cur, bv = 0;
+    for (const k in sc) if (k !== cur && sc[k] >= need && sc[k] > bv) { bv = sc[k]; best = k; }
+    return best;
   }
 
   /* ---------------- sentence wrapping (shared ids) ----------------
@@ -272,7 +277,7 @@
       for (const t of tnodes) if (i <= t.end) return [t.node, Math.max(0, i - t.start)];
       return [last.node, last.node.nodeValue.length];
     };
-    const base = detectLang(text);
+    const base = detectLang(text, vu && vu.locale ? String(vu.locale).split('-')[0] : 'en');
     const segs = sentencesOf(text, base);
     const spans = [];
     let pushed = false;
@@ -285,7 +290,7 @@
       span.className = 'seg'; span.dataset.seg = String(SEG_SEQ);
       span.appendChild(range.cloneContents());
       const tts = s.segment.replace(/\s+/g, ' ').trim();
-      const lang = detectLang(s.segment) || base;
+      const lang = detectLang(s.segment, base);
       span.dataset.lang = lang;
       if (tts) {
         span.tabIndex = -1;
@@ -524,8 +529,8 @@
     return (f && vs.find((v) => normTag(v.lang) === f)) || vs.find((v) => tagBase(v.lang) === base) || null;
   }
   /** Voice for segment i: its own language first, then the document locale. A per-segment
-      guess (detectLang labels a German heading "en") without a voice must not stop a
-      document whose own language has one. Null only when the document locale has none. */
+      guess without a voice must not stop a document whose own language has one. Null only
+      when the document locale has none. */
   function synthVoiceFor(vs, i) {
     const docLoc = vu && vu.locale ? String(vu.locale) : '';
     const base = tagBase(synthBaseLang(i));

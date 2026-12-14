@@ -47,7 +47,7 @@ export function buildJob(opts: BuildOptions): ReadJob | undefined {
   if (autoDetect) {
     let last = locale;
     for (const b of res.blocks) {
-      b.locale = detectReliableLocale(b.text) || last;
+      b.locale = detectReliableLocale(b.text, last) || last;
       last = b.locale;
     }
   } else {
