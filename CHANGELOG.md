@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.19.3 (2026-12-14)
 
 - **English headings no longer switch to a French voice.** With the language picked per
   paragraph, a short English heading full of Latin words, such as "Fold-transversal
